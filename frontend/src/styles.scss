@@ -1,0 +1,241 @@
+@use '@angular/material' as mat;
+
+// Custom modern CSS variables for Light & Dark mode
+:root {
+  --primary-color: #0284c7;
+  --primary-dark: #0369a1;
+  --primary-light: #e0f2fe;
+  --bg-color: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --card-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.05), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+  --card-shadow-hover: 0 10px 25px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+}
+
+body.dark-theme {
+  --primary-color: #38bdf8;
+  --primary-dark: #0284c7;
+  --primary-light: #082f49;
+  --bg-color: #0b1329;
+  --card-bg: #131f37;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #1e293b;
+  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.6);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// Utility styling
+.spacer {
+  flex: 1 1 auto;
+}
+
+.container {
+  padding: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  animation: fadeIn 0.35s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Typography & Headers
+.page-header {
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+}
+
+// Modern Cards
+mat-card {
+  background-color: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--card-shadow) !important;
+  border: 1px solid var(--border-color) !important;
+  transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.3s ease;
+}
+
+// Form Fields & Buttons Polish
+.mat-mdc-card-header {
+  padding: 16px 20px 8px !important;
+}
+
+.mat-mdc-card-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  color: var(--text-main) !important;
+}
+
+.mat-mdc-card-content {
+  padding: 16px 20px 20px !important;
+}
+
+// Modern Color-Coded Status Chips
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  // Booked = Blue
+  &.BOOKED {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    &::before { background-color: #0284c7; }
+  }
+
+  // Completed = Green
+  &.COMPLETED {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    &::before { background-color: #16a34a; }
+  }
+
+  // Cancelled = Red
+  &.CANCELLED {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    &::before { background-color: #dc2626; }
+  }
+}
+
+// Dark theme adjustments for status chips
+body.dark-theme {
+  .status-badge.BOOKED {
+    background-color: rgba(2, 132, 199, 0.2);
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.3);
+  }
+  .status-badge.COMPLETED {
+    background-color: rgba(22, 163, 74, 0.2);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.3);
+  }
+  .status-badge.CANCELLED {
+    background-color: rgba(220, 38, 38, 0.2);
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.3);
+  }
+
+  // Dark table styling
+  .mat-mdc-table {
+    background-color: var(--card-bg) !important;
+    color: var(--text-main) !important;
+  }
+  .mat-mdc-header-cell {
+    color: #cbd5e1 !important;
+    background-color: #1e293b !important;
+    border-bottom-color: #334155 !important;
+  }
+  .mat-mdc-cell {
+    color: #f1f5f9 !important;
+    border-bottom-color: #1e293b !important;
+  }
+  .mat-mdc-row:hover {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+  }
+  .mat-mdc-paginator {
+    background-color: var(--card-bg) !important;
+    color: var(--text-main) !important;
+  }
+}
+
+// Universal Friendly Empty State
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+
+  .empty-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: var(--primary-color);
+    }
+  }
+
+  h4 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 360px;
+  }
+}
