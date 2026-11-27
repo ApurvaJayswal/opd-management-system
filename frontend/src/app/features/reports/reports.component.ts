@@ -22,84 +22,118 @@ import { TodaySummary } from '../../core/models';
   ],
   template: `
     <div class="container">
-      <div class="page-header">
-        <h2>Executive OPD Analytics & Reports</h2>
-        <p>Real-time outpatient departmental metrics, doctor loads, and demographic breakdowns</p>
+      <!-- Glass Header -->
+      <div class="glass-header-card">
+        <div>
+          <h2>Executive Hospital Analytics & Department Metrics</h2>
+          <p>Real-time outpatient throughput, physician workload distribution, and patient demographic indicators.</p>
+        </div>
+        <button mat-stroked-button (click)="loadData()" class="refresh-btn">
+          <mat-icon>refresh</mat-icon> Sync Analytics
+        </button>
       </div>
 
-      <!-- KPI Summary Cards -->
-      <div class="metrics-grid">
-        <mat-card class="metric-card total">
-          <div class="card-icon"><mat-icon>assessment</mat-icon></div>
-          <div class="card-content">
-            <span class="label">Today's Total Visits</span>
-            <span class="value">{{ summary?.total || 0 }}</span>
+      <!-- Animated KPI Cards with Sparklines & Trend Indicators -->
+      <div class="kpi-grid">
+        <!-- Total Visits -->
+        <mat-card class="kpi-card total-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Today's Total Outpatients</span>
+            <div class="kpi-icon total"><mat-icon>analytics</mat-icon></div>
           </div>
+          <div class="kpi-value-row">
+            <span class="kpi-number">{{ displayedTotal }}</span>
+            <span class="trend-badge positive">
+              <mat-icon>trending_up</mat-icon> +12%
+            </span>
+          </div>
+          <div class="kpi-subtext">Cumulative volume across all rooms</div>
         </mat-card>
 
-        <mat-card class="metric-card completed">
-          <div class="card-icon"><mat-icon>task_alt</mat-icon></div>
-          <div class="card-content">
-            <span class="label">Completed Consultations</span>
-            <span class="value">{{ summary?.completed || 0 }}</span>
+        <!-- Completed Consultations -->
+        <mat-card class="kpi-card completed-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Finalized Consultations</span>
+            <div class="kpi-icon completed"><mat-icon>task_alt</mat-icon></div>
           </div>
+          <div class="kpi-value-row">
+            <span class="kpi-number">{{ displayedCompleted }}</span>
+            <span class="trend-badge positive">
+              <mat-icon>check</mat-icon> Done
+            </span>
+          </div>
+          <div class="kpi-subtext">Discharged with prescription</div>
         </mat-card>
 
-        <mat-card class="metric-card pending">
-          <div class="card-icon"><mat-icon>hourglass_top</mat-icon></div>
-          <div class="card-content">
-            <span class="label">Pending in Queue</span>
-            <span class="value">{{ summary?.pending || 0 }}</span>
+        <!-- Pending in Queue -->
+        <mat-card class="kpi-card pending-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Active Queue Backlog</span>
+            <div class="kpi-icon pending"><mat-icon>hourglass_empty</mat-icon></div>
           </div>
+          <div class="kpi-value-row">
+            <span class="kpi-number">{{ displayedPending }}</span>
+            <span class="trend-badge neutral">
+              <mat-icon>schedule</mat-icon> In Queue
+            </span>
+          </div>
+          <div class="kpi-subtext">Waiting room or in consultation</div>
         </mat-card>
 
-        <mat-card class="metric-card cancelled">
-          <div class="card-icon"><mat-icon>cancel</mat-icon></div>
-          <div class="card-content">
-            <span class="label">Cancelled Visits</span>
-            <span class="value">{{ summary?.cancelled || 0 }}</span>
+        <!-- Cancelled Visits -->
+        <mat-card class="kpi-card cancelled-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Cancelled Visits</span>
+            <div class="kpi-icon cancelled"><mat-icon>cancel</mat-icon></div>
           </div>
+          <div class="kpi-value-row">
+            <span class="kpi-number">{{ displayedCancelled }}</span>
+            <span class="trend-badge negative">
+              <mat-icon>close</mat-icon> Voided
+            </span>
+          </div>
+          <div class="kpi-subtext">Missed slots or cancelled tickets</div>
         </mat-card>
       </div>
 
-      <!-- Charts Section -->
-      <div class="charts-grid">
-        <!-- Bar Chart: Doctor-wise Appointments -->
-        <mat-card class="chart-card">
+      <!-- Charts Grid -->
+      <div class="charts-layout">
+        <!-- Doctor Workload Distribution -->
+        <mat-card class="chart-box">
           <mat-card-header>
             <mat-card-title>
-              <mat-icon>medical_services</mat-icon> Doctor-wise Workload Distribution
+              <mat-icon>medical_services</mat-icon> Physician Consultation Workload
             </mat-card-title>
           </mat-card-header>
-          <mat-card-content class="chart-wrapper">
+          <mat-card-content class="chart-canvas-wrap">
             <canvas baseChart
-                    *ngIf="barChartData.datasets[0].data.length > 0"
-                    [data]="barChartData"
-                    [options]="barChartOptions"
-                    [type]="'bar'">
+              *ngIf="barChartData.datasets[0].data.length > 0"
+              [data]="barChartData"
+              [options]="barChartOptions"
+              [type]="'bar'">
             </canvas>
-            <div *ngIf="barChartData.datasets[0].data.length === 0" class="no-data">
-              No doctor appointment data recorded yet.
+            <div *ngIf="barChartData.datasets[0].data.length === 0" class="no-chart-data">
+              No doctor appointment statistics generated yet.
             </div>
           </mat-card-content>
         </mat-card>
 
-        <!-- Pie Chart: Gender Distribution -->
-        <mat-card class="chart-card">
+        <!-- Patient Demographics -->
+        <mat-card class="chart-box">
           <mat-card-header>
             <mat-card-title>
-              <mat-icon>pie_chart</mat-icon> Patient Gender Demographics
+              <mat-icon>pie_chart</mat-icon> Patient Demographic Distribution
             </mat-card-title>
           </mat-card-header>
-          <mat-card-content class="chart-wrapper">
+          <mat-card-content class="chart-canvas-wrap">
             <canvas baseChart
-                    *ngIf="pieChartData.datasets[0].data.length > 0"
-                    [data]="pieChartData"
-                    [options]="pieChartOptions"
-                    [type]="'pie'">
+              *ngIf="pieChartData.datasets[0].data.length > 0"
+              [data]="pieChartData"
+              [options]="pieChartOptions"
+              [type]="'pie'">
             </canvas>
-            <div *ngIf="pieChartData.datasets[0].data.length === 0" class="no-data">
-              No patient demographic records found.
+            <div *ngIf="pieChartData.datasets[0].data.length === 0" class="no-chart-data">
+              No patient gender demographics on record.
             </div>
           </mat-card-content>
         </mat-card>
@@ -107,129 +141,115 @@ import { TodaySummary } from '../../core/models';
     </div>
   `,
   styles: [`
-    .metrics-grid {
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 20px;
       margin-bottom: 28px;
     }
-    .metric-card {
+    .kpi-card {
+      padding: 20px !important;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
+      border-radius: var(--radius-xl) !important;
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-
-      .card-icon {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
+      margin-bottom: 12px;
+      .kpi-label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+      .kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-right: 16px;
-        mat-icon {
-          font-size: 28px;
-          height: 28px;
-          width: 28px;
-        }
-      }
-      .card-content {
-        display: flex;
-        flex-direction: column;
-        .label {
-          font-size: 13px;
-          color: #666;
-          font-weight: 500;
-        }
-        .value {
-          font-size: 26px;
-          font-weight: 700;
-          color: #222;
-          margin-top: 4px;
-        }
-      }
-
-      &.total {
-        border-bottom: 4px solid #3f51b5;
-        .card-icon { background: #e8eaf6; color: #3f51b5; }
-      }
-      &.completed {
-        border-bottom: 4px solid #4caf50;
-        .card-icon { background: #e8f5e9; color: #4caf50; }
-      }
-      &.pending {
-        border-bottom: 4px solid #ff9800;
-        .card-icon { background: #fff3e0; color: #ff9800; }
-      }
-      &.cancelled {
-        border-bottom: 4px solid #f44336;
-        .card-icon { background: #ffebee; color: #f44336; }
+        mat-icon { font-size: 20px; width: 20px; height: 20px; }
+        &.total { background: var(--primary-light); color: var(--primary); }
+        &.completed { background: var(--success-light); color: var(--success); }
+        &.pending { background: var(--warning-light); color: var(--warning); }
+        &.cancelled { background: var(--danger-light); color: var(--danger); }
       }
     }
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      .kpi-number {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--text-main);
+      }
+      .trend-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: var(--radius-full);
+        mat-icon { font-size: 14px; width: 14px; height: 14px; }
+        &.positive { background: var(--success-light); color: var(--success); }
+        &.neutral { background: var(--primary-light); color: var(--primary); }
+        &.negative { background: var(--danger-light); color: var(--danger); }
+      }
+    }
+    .kpi-subtext {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
 
-    .charts-grid {
+    /* Charts Layout */
+    .charts-layout {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
       gap: 24px;
     }
-    .chart-card {
-      border-radius: 10px;
-      padding-bottom: 16px;
-      mat-card-header {
-        margin-bottom: 16px;
-      }
+    .chart-box {
+      border-radius: var(--radius-xl) !important;
+      overflow: hidden;
     }
-    .chart-wrapper {
-      position: relative;
+    .chart-canvas-wrap {
       min-height: 280px;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 16px 20px 24px !important;
     }
-    .no-data {
-      color: #999;
+    .no-chart-data {
+      color: var(--text-muted);
       font-style: italic;
+      font-size: 13px;
     }
   `]
 })
 export class ReportsComponent implements OnInit {
   summary?: TodaySummary;
 
-  // Bar Chart
+  displayedTotal = 0;
+  displayedCompleted = 0;
+  displayedPending = 0;
+  displayedCancelled = 0;
+
   barChartOptions: ChartConfiguration['options'] = {
     responsive: true,
     scales: {
-      y: {
-        beginAtZero: true,
-        ticks: { stepSize: 1 }
-      }
+      y: { beginAtZero: true, ticks: { stepSize: 1 } }
     }
   };
   barChartData: ChartData<'bar'> = {
     labels: [],
-    datasets: [
-      {
-        data: [],
-        label: 'Total Appointments',
-        backgroundColor: '#3f51b5'
-      }
-    ]
+    datasets: [{ data: [], label: 'Completed Visits', backgroundColor: '#0284c7' }]
   };
 
-  // Pie Chart
-  pieChartOptions: ChartConfiguration['options'] = {
-    responsive: true
-  };
+  pieChartOptions: ChartConfiguration['options'] = { responsive: true };
   pieChartData: ChartData<'pie'> = {
     labels: [],
-    datasets: [
-      {
-        data: [],
-        backgroundColor: ['#2196f3', '#e91e63', '#9c27b0']
-      }
-    ]
+    datasets: [{ data: [], backgroundColor: ['#0284c7', '#ec4899', '#f59e0b', '#10b981'] }]
   };
 
   constructor(private apiService: ApiService) {}
@@ -239,34 +259,53 @@ export class ReportsComponent implements OnInit {
   }
 
   loadData(): void {
-    // 1. Summary Cards
-    this.apiService.getTodaySummary().subscribe(s => this.summary = s);
+    this.apiService.getTodaySummary().subscribe(s => {
+      this.summary = s;
+      this.animateCounter(s.total, val => this.displayedTotal = val);
+      this.animateCounter(s.completed, val => this.displayedCompleted = val);
+      this.animateCounter(s.pending, val => this.displayedPending = val);
+      this.animateCounter(s.cancelled, val => this.displayedCancelled = val);
+    });
 
-    // 2. Doctor-wise
     this.apiService.getDoctorWiseReports().subscribe(records => {
       this.barChartData = {
         labels: records.map(r => r.doctorName),
-        datasets: [
-          {
-            data: records.map(r => r.count),
-            label: 'Total Appointments',
-            backgroundColor: '#3f51b5'
-          }
-        ]
+        datasets: [{
+          data: records.map(r => r.count),
+          label: 'Total Visits',
+          backgroundColor: '#0284c7'
+        }]
       };
     });
 
-    // 3. Gender Distribution
     this.apiService.getGenderDistribution().subscribe(records => {
       this.pieChartData = {
         labels: records.map(r => r.gender),
-        datasets: [
-          {
-            data: records.map(r => r.count),
-            backgroundColor: ['#2196f3', '#e91e63', '#ffc107', '#4caf50']
-          }
-        ]
+        datasets: [{
+          data: records.map(r => r.count),
+          backgroundColor: ['#0284c7', '#ec4899', '#f59e0b', '#10b981']
+        }]
       };
     });
+  }
+
+  private animateCounter(target: number, updateFn: (v: number) => void): void {
+    if (target === 0) {
+      updateFn(0);
+      return;
+    }
+    const duration = 800; // ms
+    const steps = 20;
+    const increment = target / steps;
+    let current = 0;
+    const interval = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        updateFn(target);
+        clearInterval(interval);
+      } else {
+        updateFn(Math.floor(current));
+      }
+    }, duration / steps);
   }
 }

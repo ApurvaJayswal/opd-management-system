@@ -5,6 +5,8 @@ import { PatientsComponent } from './features/patients/patients.component';
 import { AppointmentsComponent } from './features/appointments/appointments.component';
 import { ConsultationComponent } from './features/consultation/consultation.component';
 import { ReportsComponent } from './features/reports/reports.component';
+import { QueueBoardComponent } from './features/queue/queue.component';
+import { NotFoundComponent } from './features/not-found/not-found.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -19,6 +21,11 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['RECEPTIONIST', 'ADMIN', 'DOCTOR'])]
   },
   {
+    path: 'queue',
+    component: QueueBoardComponent,
+    canActivate: [authGuard, roleGuard(['RECEPTIONIST', 'ADMIN', 'DOCTOR'])]
+  },
+  {
     path: 'consultation/:appointmentId',
     component: ConsultationComponent,
     canActivate: [authGuard, roleGuard(['DOCTOR', 'ADMIN'])]
@@ -29,5 +36,6 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['ADMIN'])]
   },
   { path: '', redirectTo: 'patients', pathMatch: 'full' },
-  { path: '**', redirectTo: 'patients' }
+  { path: '404', component: NotFoundComponent },
+  { path: '**', component: NotFoundComponent }
 ];

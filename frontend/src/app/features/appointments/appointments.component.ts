@@ -9,10 +9,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { ToastService } from '../../core/toast.service';
 import { Appointment, Doctor, Patient } from '../../core/models';
 
 @Component({
@@ -28,90 +29,113 @@ import { Appointment, Doctor, Patient } from '../../core/models';
     MatButtonModule,
     MatTableModule,
     MatIconModule,
-    MatChipsModule,
-    MatSnackBarModule
+    MatButtonToggleModule,
+    MatTooltipModule
   ],
   template: `
     <div class="container">
-      <div class="page-header">
+      <!-- Header -->
+      <div class="glass-header-card">
         <div>
-          <h2>Outpatient Appointments Queue</h2>
-          <p>Schedule patient visits and monitor today's real-time consultation status</p>
+          <h2>Outpatient Appointments & Schedule</h2>
+          <p>Book visits, track real-time queue states, and manage clinical consultations.</p>
+        </div>
+        <div class="header-controls">
+          <!-- View Toggle: List vs Day Timeline -->
+          <mat-button-toggle-group [value]="viewMode" (change)="viewMode = $event.value" class="view-toggle">
+            <mat-button-toggle value="list">
+              <mat-icon>format_list_bulleted</mat-icon> List View
+            </mat-button-toggle>
+            <mat-button-toggle value="timeline">
+              <mat-icon>calendar_view_day</mat-icon> Day Timeline
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+
+          <button mat-flat-button color="primary" *ngIf="canBook" (click)="showBookForm = !showBookForm">
+            <mat-icon>{{ showBookForm ? 'remove' : 'add' }}</mat-icon>
+            <span>{{ showBookForm ? 'Cancel' : 'Book Appointment' }}</span>
+          </button>
         </div>
       </div>
 
-      <!-- Booking Form (RECEPTIONIST/ADMIN) -->
-      <mat-card class="form-card" *ngIf="canBook">
+      <!-- Booking Form (Collapsible/Polished) -->
+      <mat-card class="booking-card" *ngIf="canBook && showBookForm" [class.shake-on-error]="bookingSubmitted && bookingForm.invalid">
         <mat-card-header>
           <mat-card-title>
-            <mat-icon>more_time</mat-icon> Schedule New Outpatient Consultation
+            <mat-icon>add_alarm</mat-icon> Schedule Patient Appointment
           </mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <form [formGroup]="bookingForm" (ngSubmit)="onBook()">
-            <div class="form-row">
-              <mat-form-field appearance="outline" class="form-col">
+            <div class="form-grid">
+              <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Select Patient</mat-label>
                 <mat-select formControlName="patientId">
                   <mat-option *ngFor="let p of patientOptions" [value]="p.id">
                     {{ p.name }} ({{ p.phone }})
                   </mat-option>
                 </mat-select>
-                <mat-icon matPrefix>person_search</mat-icon>
-                <mat-error *ngIf="bookingForm.get('patientId')?.hasError('required')">
-                  Please select a patient
-                </mat-error>
+                <mat-icon matPrefix>person</mat-icon>
+                <mat-error *ngIf="bookingForm.get('patientId')?.hasError('required')">Patient is required</mat-error>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="form-col">
+              <mat-form-field appearance="outline" class="form-field">
                 <mat-label>Assign Doctor</mat-label>
                 <mat-select formControlName="doctorId">
                   <mat-option *ngFor="let d of doctors" [value]="d.id">
                     {{ d.fullName }}
                   </mat-option>
                 </mat-select>
-                <mat-icon matPrefix>medical_information</mat-icon>
-                <mat-error *ngIf="bookingForm.get('doctorId')?.hasError('required')">
-                  Please select a doctor
-                </mat-error>
+                <mat-icon matPrefix>medical_services</mat-icon>
+                <mat-error *ngIf="bookingForm.get('doctorId')?.hasError('required')">Doctor is required</mat-error>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="form-col">
-                <mat-label>Appointment Date & Time</mat-label>
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Date & Time</mat-label>
                 <input matInput type="datetime-local" formControlName="dateTime" [min]="minDateTime" />
-                <mat-icon matPrefix>calendar_today</mat-icon>
-                <mat-error *ngIf="bookingForm.get('dateTime')?.hasError('required')">
-                  Date and time are required
-                </mat-error>
+                <mat-icon matPrefix>event</mat-icon>
+                <mat-error *ngIf="bookingForm.get('dateTime')?.hasError('required')">Date & Time is required</mat-error>
               </mat-form-field>
             </div>
 
-            <div class="actions-row">
+            <div class="form-actions">
+              <button mat-button type="button" (click)="showBookForm = false">Cancel</button>
               <button mat-flat-button color="primary" type="submit" [disabled]="bookingForm.invalid || submitting">
-                <mat-icon>check_circle</mat-icon> Confirm Appointment
+                <mat-icon>check</mat-icon> Confirm Booking
               </button>
             </div>
           </form>
         </mat-card-content>
       </mat-card>
 
-      <!-- Today's Appointments Table -->
-      <mat-card class="table-card">
-        <mat-card-header class="table-header">
-          <mat-card-title>
-            <mat-icon>view_timeline</mat-icon> Today's Clinical Schedule
-          </mat-card-title>
-          <button mat-stroked-button (click)="loadTodayAppointments()">
-            <mat-icon>refresh</mat-icon> Refresh Queue
+      <!-- VIEW 1: Traditional Polished Table -->
+      <mat-card class="table-card" *ngIf="viewMode === 'list'">
+        <div class="table-header-row">
+          <div class="title-with-count">
+            <h3>Today's Queue List</h3>
+            <span class="count-badge">{{ todayAppointments.length }} scheduled</span>
+          </div>
+          <button mat-stroked-button (click)="loadTodayAppointments()" class="refresh-btn">
+            <mat-icon>refresh</mat-icon> Refresh
           </button>
-        </mat-card-header>
+        </div>
 
-        <mat-card-content>
-          <table mat-table [dataSource]="todayAppointments" class="full-width">
+        <!-- Skeleton Loading -->
+        <div class="skeleton-wrap" *ngIf="loading">
+          <div class="skeleton-row" *ngFor="let i of [1,2,3,4]">
+            <div class="skeleton skel-time"></div>
+            <div class="skeleton skel-patient"></div>
+            <div class="skeleton skel-doc"></div>
+            <div class="skeleton skel-status"></div>
+          </div>
+        </div>
+
+        <div class="table-responsive" *ngIf="!loading">
+          <table mat-table [dataSource]="todayAppointments" class="mat-mdc-table">
             <ng-container matColumnDef="time">
-              <th mat-header-cell *matHeaderCellDef> Scheduled Time </th>
+              <th mat-header-cell *matHeaderCellDef> Scheduled </th>
               <td mat-cell *matCellDef="let a">
-                <div class="time-cell">
+                <div class="time-block">
                   <mat-icon>schedule</mat-icon>
                   <span>{{ a.dateTime | date:'shortTime' }}</span>
                 </div>
@@ -119,50 +143,44 @@ import { Appointment, Doctor, Patient } from '../../core/models';
             </ng-container>
 
             <ng-container matColumnDef="patient">
-              <th mat-header-cell *matHeaderCellDef> Patient Information </th>
+              <th mat-header-cell *matHeaderCellDef> Patient Details </th>
               <td mat-cell *matCellDef="let a">
                 <div class="patient-cell">
                   <span class="p-name">{{ a.patientName }}</span>
-                  <span class="p-meta">{{ a.patientGender }} • {{ a.patientAge }} yrs • Tel: {{ a.patientPhone }}</span>
+                  <span class="p-sub">{{ a.patientGender }}, {{ a.patientAge }} yrs • Tel: {{ a.patientPhone }}</span>
                 </div>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="doctor">
-              <th mat-header-cell *matHeaderCellDef> Assigned Physician </th>
+              <th mat-header-cell *matHeaderCellDef> Physician </th>
               <td mat-cell *matCellDef="let a">
-                <div class="doctor-cell">
-                  <mat-icon>stethoscope</mat-icon>
-                  <span>{{ a.doctorName }}</span>
-                </div>
+                <div class="doctor-name">{{ a.doctorName }}</div>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="status">
               <th mat-header-cell *matHeaderCellDef> Status </th>
               <td mat-cell *matCellDef="let a">
-                <!-- Color-Coded Status Badge -->
                 <span class="status-badge" [ngClass]="a.status">{{ a.status }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef> Operations </th>
-              <td mat-cell *matCellDef="let a">
-                <div class="action-buttons">
-                  <!-- Start/Open Consultation (DOCTOR / ADMIN) -->
-                  <button mat-flat-button color="primary" class="action-btn"
+              <th mat-header-cell *matHeaderCellDef class="text-right"> Actions </th>
+              <td mat-cell *matCellDef="let a" class="text-right">
+                <div class="action-btn-group">
+                  <button mat-flat-button color="primary" class="consult-btn"
                           *ngIf="canConsult && a.status !== 'CANCELLED'"
                           (click)="startConsultation(a)">
                     <mat-icon>{{ a.status === 'COMPLETED' ? 'visibility' : 'assignment' }}</mat-icon>
-                    <span>{{ a.status === 'COMPLETED' ? 'View Record' : 'Start Consult' }}</span>
+                    <span>{{ a.status === 'COMPLETED' ? 'View Record' : 'Consult' }}</span>
                   </button>
 
-                  <!-- Cancel Appointment (RECEPTIONIST / ADMIN) -->
-                  <button mat-button color="warn" class="cancel-btn"
+                  <button mat-icon-button color="warn" matTooltip="Cancel Visit"
                           *ngIf="canCancel && a.status === 'BOOKED'"
                           (click)="cancelAppointment(a)">
-                    <mat-icon>close</mat-icon> Cancel
+                    <mat-icon>close</mat-icon>
                   </button>
                 </div>
               </td>
@@ -171,115 +189,237 @@ import { Appointment, Doctor, Patient } from '../../core/models';
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
-            <!-- Friendly Empty State -->
             <tr class="mat-row" *matNoDataRow>
               <td class="mat-cell" [attr.colspan]="displayedColumns.length">
                 <div class="empty-state">
-                  <div class="empty-icon-wrap">
-                    <mat-icon>event_busy</mat-icon>
-                  </div>
-                  <h4>No Appointments Scheduled Today</h4>
-                  <p>The queue for today is currently clear. Use the form above to book a new appointment.</p>
+                  <div class="empty-icon-wrap"><mat-icon>event_available</mat-icon></div>
+                  <h4>No Appointments Scheduled for Today</h4>
+                  <p>Queue is all clear. Click "Book Appointment" above to schedule a patient consultation.</p>
                 </div>
               </td>
             </tr>
           </table>
-        </mat-card-content>
+        </div>
+      </mat-card>
+
+      <!-- VIEW 2: Interactive Day Timeline View -->
+      <mat-card class="timeline-card" *ngIf="viewMode === 'timeline'">
+        <div class="timeline-header">
+          <h3>Physician Day Timeline</h3>
+          <p>Visual schedule distribution across active doctor rooms</p>
+        </div>
+
+        <div class="timeline-grid">
+          <!-- Time Track -->
+          <div class="doctor-column" *ngFor="let doc of doctors">
+            <div class="doc-col-header">
+              <div class="doc-title">{{ doc.fullName }}</div>
+              <span class="appt-count">{{ getAppointmentsForDoctor(doc.id).length }} visits</span>
+            </div>
+
+            <div class="timeline-slot-container">
+              <div
+                *ngFor="let appt of getAppointmentsForDoctor(doc.id)"
+                class="timeline-appointment-block"
+                [ngClass]="appt.status"
+                (click)="canConsult ? startConsultation(appt) : null">
+                <div class="block-time">{{ appt.dateTime | date:'shortTime' }}</div>
+                <div class="block-patient">{{ appt.patientName }}</div>
+                <div class="block-footer">
+                  <span class="block-status">{{ appt.status }}</span>
+                  <span class="block-age">{{ appt.patientAge }}y</span>
+                </div>
+              </div>
+
+              <div *ngIf="getAppointmentsForDoctor(doc.id).length === 0" class="empty-timeline-doc">
+                No bookings scheduled for today
+              </div>
+            </div>
+          </div>
+        </div>
       </mat-card>
     </div>
   `,
   styles: [`
-    .form-card, .table-card {
-      margin-bottom: 24px;
-    }
-    .form-row {
+    .header-controls {
       display: flex;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
+    }
+    .view-toggle {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .booking-card {
+      margin-bottom: 24px;
+      animation: fadeIn 0.3s ease;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
       margin-top: 8px;
     }
-    .form-col {
-      flex: 1 1 240px;
-    }
-    .actions-row {
+    .form-actions {
       display: flex;
       justify-content: flex-end;
-      margin-top: 4px;
+      gap: 12px;
+      margin-top: 12px;
     }
-    .table-header {
+    .table-header-row {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px;
+      .title-with-count {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        h3 { margin: 0; font-size: 16px; font-weight: 700; }
+        .count-badge {
+          background: var(--primary-light);
+          color: var(--primary);
+          font-size: 11px;
+          font-weight: 700;
+          padding: 2px 8px;
+          border-radius: var(--radius-full);
+        }
+      }
     }
-    .time-cell {
+    .time-block {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-main);
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        color: var(--primary-color);
-      }
+      mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--primary); }
     }
     .patient-cell {
       display: flex;
       flex-direction: column;
-      .p-name {
-        font-weight: 600;
-        color: var(--text-main);
-      }
-      .p-meta {
-        font-size: 12px;
-        color: var(--text-muted);
-      }
+      .p-name { font-weight: 600; color: var(--text-main); }
+      .p-sub { font-size: 11px; color: var(--text-muted); }
     }
-    .doctor-cell {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
+    .doctor-name {
+      font-weight: 500;
       color: var(--text-main);
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        color: var(--text-muted);
-      }
     }
-    .action-buttons {
+    .action-btn-group {
       display: flex;
+      justify-content: flex-end;
       align-items: center;
       gap: 8px;
     }
-    .action-btn {
-      height: 34px !important;
-      font-size: 13px !important;
-      border-radius: 8px !important;
-      padding: 0 14px !important;
-      display: inline-flex;
+    .consult-btn {
+      height: 32px !important;
+      font-size: 12px !important;
+      border-radius: var(--radius-md) !important;
+      display: flex;
       align-items: center;
       gap: 4px;
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
+      mat-icon { font-size: 16px; width: 16px; height: 16px; }
+    }
+    .text-right { text-align: right; }
+
+    /* Skeleton Loading */
+    .skeleton-wrap {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .skeleton-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      .skel-time { width: 80px; height: 20px; }
+      .skel-patient { width: 220px; height: 24px; }
+      .skel-doc { width: 160px; height: 20px; }
+      .skel-status { width: 90px; height: 22px; margin-left: auto; }
+    }
+
+    /* Day Timeline View Styles */
+    .timeline-card {
+      padding: 20px !important;
+    }
+    .timeline-header {
+      margin-bottom: 20px;
+      h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+      p { margin: 0; font-size: 13px; color: var(--text-muted); }
+    }
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .doctor-column {
+      background: var(--surface-ground);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .doc-col-header {
+      background: var(--card-bg);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      .doc-title { font-weight: 700; font-size: 14px; }
+      .appt-count { font-size: 11px; font-weight: 600; color: var(--primary); }
+    }
+    .timeline-slot-container {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+    }
+    .timeline-appointment-block {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--primary);
+      }
+
+      &.BOOKED { border-left: 4px solid var(--primary); }
+      &.COMPLETED { border-left: 4px solid var(--success); }
+      &.CANCELLED { border-left: 4px solid var(--danger); opacity: 0.6; }
+
+      .block-time { font-size: 11px; font-weight: 700; color: var(--primary); }
+      .block-patient { font-weight: 600; font-size: 14px; }
+      .block-footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 4px;
+        .block-status { font-weight: 600; }
       }
     }
-    .cancel-btn {
-      height: 34px !important;
-      font-size: 13px !important;
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-      }
-    }
-    .full-width {
-      width: 100%;
+    .empty-timeline-doc {
+      margin: auto 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 24px 0;
     }
   `]
 })
@@ -290,15 +430,19 @@ export class AppointmentsComponent implements OnInit {
   todayAppointments: Appointment[] = [];
   displayedColumns: string[] = ['time', 'patient', 'doctor', 'status', 'actions'];
 
+  viewMode: 'list' | 'timeline' = 'list';
   minDateTime = '';
+  loading = false;
   submitting = false;
+  bookingSubmitted = false;
+  showBookForm = false;
 
   constructor(
     private fb: FormBuilder,
     private apiService: ApiService,
     private authService: AuthService,
-    private router: Router,
-    private snackBar: MatSnackBar
+    private toast: ToastService,
+    private router: Router
   ) {
     this.bookingForm = this.fb.group({
       patientId: [null, Validators.required],
@@ -307,23 +451,21 @@ export class AppointmentsComponent implements OnInit {
     });
   }
 
-  get canBook(): boolean {
-    return this.authService.hasRole(['RECEPTIONIST', 'ADMIN']);
-  }
-
-  get canCancel(): boolean {
-    return this.authService.hasRole(['RECEPTIONIST', 'ADMIN']);
-  }
-
-  get canConsult(): boolean {
-    return this.authService.hasRole(['DOCTOR', 'ADMIN']);
-  }
+  get canBook(): boolean { return this.authService.hasRole(['RECEPTIONIST', 'ADMIN']); }
+  get canCancel(): boolean { return this.authService.hasRole(['RECEPTIONIST', 'ADMIN']); }
+  get canConsult(): boolean { return this.authService.hasRole(['DOCTOR', 'ADMIN']); }
 
   ngOnInit(): void {
     this.setMinDateTime();
     this.loadDoctors();
     this.loadPatientOptions();
     this.loadTodayAppointments();
+
+    const state = history.state;
+    if (state && state.preselectPatientId) {
+      this.bookingForm.patchValue({ patientId: state.preselectPatientId });
+      this.showBookForm = true;
+    }
   }
 
   setMinDateTime(): void {
@@ -341,42 +483,55 @@ export class AppointmentsComponent implements OnInit {
   }
 
   loadTodayAppointments(): void {
+    this.loading = true;
     this.apiService.getTodayAppointments().subscribe({
-      next: (appts) => this.todayAppointments = appts,
-      error: () => this.snackBar.open('Failed to load today appointments', 'Close', { duration: 3000 })
+      next: (appts) => {
+        this.todayAppointments = appts;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.toast.error('Could not load appointment queue');
+      }
     });
   }
 
+  getAppointmentsForDoctor(doctorId: number): Appointment[] {
+    return this.todayAppointments.filter(a => a.doctorId === doctorId);
+  }
+
   onBook(): void {
+    this.bookingSubmitted = true;
     if (this.bookingForm.invalid) return;
 
     this.submitting = true;
     this.apiService.bookAppointment(this.bookingForm.value).subscribe({
       next: () => {
         this.submitting = false;
-        this.snackBar.open('Appointment booked successfully!', 'Close', { duration: 3000 });
+        this.bookingSubmitted = false;
+        this.showBookForm = false;
+        this.toast.success('Appointment scheduled successfully!');
         this.bookingForm.reset();
         this.loadTodayAppointments();
       },
       error: (err) => {
         this.submitting = false;
         const msg = err.error?.message || 'Failed to book appointment';
-        this.snackBar.open(msg, 'Close', { duration: 4000 });
+        this.toast.error(msg);
       }
     });
   }
 
   cancelAppointment(appt: Appointment): void {
     if (!appt.id) return;
-    if (confirm(`Are you sure you want to cancel the appointment for ${appt.patientName}?`)) {
+    if (confirm(`Cancel appointment for patient ${appt.patientName}?`)) {
       this.apiService.cancelAppointment(appt.id).subscribe({
         next: () => {
-          this.snackBar.open('Appointment cancelled', 'Close', { duration: 3000 });
+          this.toast.info('Appointment cancelled');
           this.loadTodayAppointments();
         },
         error: (err) => {
-          const msg = err.error?.message || 'Could not cancel appointment';
-          this.snackBar.open(msg, 'Close', { duration: 4000 });
+          this.toast.error(err.error?.message || 'Failed to cancel');
         }
       });
     }

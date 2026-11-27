@@ -1,59 +1,126 @@
 @use '@angular/material' as mat;
 
-// Custom modern CSS variables for Light & Dark mode
+/* ==========================================================================
+   PREMIUM OPD DESIGN SYSTEM (CSS VARIABLES - 8PX SPACING SCALE)
+   ========================================================================== */
 :root {
-  --primary-color: #0284c7;
-  --primary-dark: #0369a1;
+  /* Colors */
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
   --primary-light: #e0f2fe;
+  --primary-glow: rgba(2, 132, 199, 0.25);
+
+  --accent: #0ea5e9;
+  --accent-light: #f0f9ff;
+
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --warning: #f59e0b;
+  --warning-light: #fef3c7;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+
+  /* Surfaces & Backgrounds */
   --bg-color: #f8fafc;
+  --surface-ground: #f1f5f9;
   --card-bg: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.4);
+
+  /* Typography */
   --text-main: #0f172a;
   --text-muted: #64748b;
+  --text-light: #94a3b8;
+
+  /* Borders & Dividers */
   --border-color: #e2e8f0;
-  --card-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.05), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
-  --card-shadow-hover: 0 10px 25px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  --border-subtle: #f1f5f9;
+
+  /* Border Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 28px -4px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  --shadow-xl: 0 20px 35px -5px rgba(15, 23, 42, 0.12);
+  --shadow-hover: 0 14px 28px -4px rgba(2, 132, 199, 0.15), 0 6px 14px -2px rgba(15, 23, 42, 0.06);
 }
 
 body.dark-theme {
-  --primary-color: #38bdf8;
-  --primary-dark: #0284c7;
+  --primary: #38bdf8;
+  --primary-hover: #0284c7;
   --primary-light: #082f49;
+  --primary-glow: rgba(56, 189, 248, 0.25);
+
+  --accent: #7dd3fc;
+  --accent-light: #032b43;
+
+  --success: #34d399;
+  --success-light: #064e3b;
+  --warning: #fbbf24;
+  --warning-light: #78350f;
+  --danger: #f87171;
+  --danger-light: #7f1d1d;
+
   --bg-color: #0b1329;
+  --surface-ground: #070d1d;
   --card-bg: #131f37;
+  --glass-bg: rgba(19, 31, 55, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
+
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
+  --text-light: #64748b;
+
   --border-color: #1e293b;
-  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
-  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.6);
-  background-color: var(--bg-color);
-  color: var(--text-main);
+  --border-subtle: #172238;
+
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 30px -4px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 25px 40px -5px rgba(0, 0, 0, 0.7);
+  --shadow-hover: 0 14px 30px -4px rgba(0, 0, 0, 0.8);
 }
 
+/* Base Setup */
 html, body {
   height: 100%;
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-color);
   color: var(--text-main);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-font-smoothing: antialiased;
 }
 
-// Utility styling
-.spacer {
-  flex: 1 1 auto;
+/* Focus Visible Rings for Accessibility */
+*:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
 }
+
+/* Spacers & Containers */
+.spacer { flex: 1 1 auto; }
 
 .container {
   padding: 24px;
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
-  animation: fadeIn 0.35s ease-in-out;
+  animation: pageFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes fadeIn {
+@keyframes pageFadeSlide {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -61,69 +128,110 @@ html, body {
   }
 }
 
-// Typography & Headers
-.page-header {
+/* Glassmorphism Header Cards */
+.glass-header-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
   margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
 
   h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 700;
     color: var(--text-main);
     letter-spacing: -0.02em;
   }
   p {
     margin: 4px 0 0;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-muted);
   }
 }
 
-// Modern Cards
+/* Card Modern Polish */
 mat-card {
   background-color: var(--card-bg) !important;
   color: var(--text-main) !important;
-  border-radius: 14px !important;
-  box-shadow: var(--card-shadow) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-md) !important;
   border: 1px solid var(--border-color) !important;
-  transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+
+  &:hover {
+    box-shadow: var(--shadow-hover) !important;
+  }
 }
 
-// Form Fields & Buttons Polish
-.mat-mdc-card-header {
-  padding: 16px 20px 8px !important;
+/* Polished Table (Sticky header, Zebra hover, Padding) */
+.mat-mdc-table {
+  background-color: transparent !important;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  thead tr {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .mat-mdc-header-cell {
+    background-color: var(--surface-ground) !important;
+    color: var(--text-muted) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 14px 16px !important;
+  }
+
+  .mat-mdc-row {
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+
+    &:nth-child(even) {
+      background-color: rgba(0, 0, 0, 0.015);
+    }
+
+    &:hover {
+      background-color: var(--primary-light) !important;
+    }
+  }
+
+  .mat-mdc-cell {
+    color: var(--text-main) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 14px 16px !important;
+    font-size: 13px !important;
+  }
 }
 
-.mat-mdc-card-title {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  font-size: 17px !important;
-  font-weight: 600 !important;
-  color: var(--text-main) !important;
+body.dark-theme .mat-mdc-table .mat-mdc-row:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
-.mat-mdc-card-content {
-  padding: 16px 20px 20px !important;
-}
-
-// Modern Color-Coded Status Chips
+/* Status Chips */
 .status-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  transition: all 0.2s ease;
 
   &::before {
     content: '';
@@ -132,110 +240,93 @@ mat-card {
     border-radius: 50%;
   }
 
-  // Booked = Blue
   &.BOOKED {
-    background-color: #e0f2fe;
+    background: #e0f2fe;
     color: #0369a1;
     border: 1px solid #bae6fd;
-    &::before { background-color: #0284c7; }
+    &::before { background: #0284c7; }
   }
-
-  // Completed = Green
   &.COMPLETED {
-    background-color: #dcfce7;
+    background: #dcfce7;
     color: #15803d;
     border: 1px solid #bbf7d0;
-    &::before { background-color: #16a34a; }
+    &::before { background: #16a34a; }
   }
-
-  // Cancelled = Red
   &.CANCELLED {
-    background-color: #fee2e2;
+    background: #fee2e2;
     color: #b91c1c;
     border: 1px solid #fecaca;
-    &::before { background-color: #dc2626; }
+    &::before { background: #dc2626; }
   }
 }
 
-// Dark theme adjustments for status chips
 body.dark-theme {
-  .status-badge.BOOKED {
-    background-color: rgba(2, 132, 199, 0.2);
-    color: #38bdf8;
-    border-color: rgba(56, 189, 248, 0.3);
-  }
-  .status-badge.COMPLETED {
-    background-color: rgba(22, 163, 74, 0.2);
-    color: #4ade80;
-    border-color: rgba(74, 222, 128, 0.3);
-  }
-  .status-badge.CANCELLED {
-    background-color: rgba(220, 38, 38, 0.2);
-    color: #f87171;
-    border-color: rgba(248, 113, 113, 0.3);
-  }
-
-  // Dark table styling
-  .mat-mdc-table {
-    background-color: var(--card-bg) !important;
-    color: var(--text-main) !important;
-  }
-  .mat-mdc-header-cell {
-    color: #cbd5e1 !important;
-    background-color: #1e293b !important;
-    border-bottom-color: #334155 !important;
-  }
-  .mat-mdc-cell {
-    color: #f1f5f9 !important;
-    border-bottom-color: #1e293b !important;
-  }
-  .mat-mdc-row:hover {
-    background-color: rgba(255, 255, 255, 0.03) !important;
-  }
-  .mat-mdc-paginator {
-    background-color: var(--card-bg) !important;
-    color: var(--text-main) !important;
-  }
+  .status-badge.BOOKED { background: rgba(2, 132, 199, 0.2); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); }
+  .status-badge.COMPLETED { background: rgba(22, 163, 74, 0.2); color: #4ade80; border-color: rgba(74, 222, 128, 0.3); }
+  .status-badge.CANCELLED { background: rgba(220, 38, 38, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
 }
 
-// Universal Friendly Empty State
+/* Skeleton Loading Shimmer */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-ground) 25%, var(--border-color) 50%, var(--surface-ground) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Shake Animation for Invalid Form Submission */
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.shake-on-error {
+  animation: shakeError 0.4s ease-in-out;
+}
+
+/* Custom Empty State Component styling */
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px 24px;
+  padding: 48px 20px;
   text-align: center;
 
   .empty-icon-wrap {
     width: 64px;
     height: 64px;
-    border-radius: 50%;
-    background-color: var(--primary-light);
+    border-radius: var(--radius-xl);
+    background: var(--primary-light);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 16px;
-
     mat-icon {
       font-size: 32px;
       width: 32px;
       height: 32px;
-      color: var(--primary-color);
+      color: var(--primary);
     }
   }
 
   h4 {
     margin: 0 0 6px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-main);
   }
-
   p {
     margin: 0;
     font-size: 13px;
     color: var(--text-muted);
-    max-width: 360px;
+    max-width: 380px;
   }
 }
