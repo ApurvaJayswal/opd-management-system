@@ -107,3 +107,34 @@ npm start
 5. **Service Layer (`PatientService`)**: Executes transactional business rules (e.g., duplicate 10-digit phone number check). Throws `ResourceConflictException` (409) or bad request exceptions if violated.
 6. **Repository Layer (`PatientRepository`)**: Interacts with MySQL through Spring Data JPA / Hibernate using optimized JPQL queries.
 7. **Database Persistence**: MySQL commits the record, and the generated entity is mapped to a response DTO before returning cleanly to Angular.
+
+---
+
+## 📸 Screenshots
+
+> Screenshots will be added after the browser quota resets. Run the app locally at `http://localhost:4200` to see the UI in action.
+
+| Login | Dashboard / Reports |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| *Clinical portal login with quick-fill demo credentials* | *Executive KPI cards and analytics charts* |
+
+| Patient Directory | Appointment Booking |
+|---|---|
+| ![Patients](docs/screenshots/patients.png) | ![Booking](docs/screenshots/booking.png) |
+| *Searchable patient registry with quick-view drawer* | *Appointment scheduling with doctor and time slot selection* |
+
+| Today's Appointments | Live Queue Board |
+|---|---|
+| ![Appointments](docs/screenshots/appointments-list.png) | ![Queue](docs/screenshots/queue.png) |
+| *Color-coded status chips: Booked, Completed, Cancelled* | *Real-time token queue per doctor, auto-refreshes every 15s* |
+
+| Clinical Consultation | Executive Reports |
+|---|---|
+| ![Consultation](docs/screenshots/consultation.png) | ![Reports](docs/screenshots/reports.png) |
+| *Vitals with smart clinical badges and 30s autosave draft* | *Doctor workload distribution and gender demographics charts* |
+
+| Dark Mode | Mobile Responsive |
+|---|---|
+| ![Dark Mode](docs/screenshots/dark-mode.png) | ![Mobile](docs/screenshots/mobile.png) |
+| *Full dark theme with one-click toggle, remembered in localStorage* | *Responsive layout at 390×844 (iPhone 14 Pro)* |
