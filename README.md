@@ -129,12 +129,7 @@ npm start
 | ![Appointments](docs/screenshots/appointments-list.png) | ![Queue](docs/screenshots/queue.png) |
 | *Color-coded status chips: Booked, Completed, Cancelled* | *Real-time token queue per doctor, auto-refreshes every 15s* |
 
-| Clinical Consultation | Executive Reports |
+| Clinical Consultation |
 |---|---|
-| ![Consultation](docs/screenshots/consultation.png) | ![Reports](docs/screenshots/reports.png) |
-| *Vitals with smart clinical badges and 30s autosave draft* | *Doctor workload distribution and gender demographics charts* |
-
-| Dark Mode | Mobile Responsive |
-|---|---|
-| ![Dark Mode](docs/screenshots/dark-mode.png) | ![Mobile](docs/screenshots/mobile.png) |
-| *Full dark theme with one-click toggle, remembered in localStorage* | *Responsive layout at 390×844 (iPhone 14 Pro)* |
+| ![Consultation](docs/screenshots/consultation.png) | 
+| *Vitals with smart clinical badges and 30s autosave draft* |
