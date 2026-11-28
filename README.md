@@ -116,7 +116,7 @@ npm start
 
 | Login | Dashboard / Reports |
 |---|---|
-| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| ![Login](docs/screenshots/login.png)       | ![Dashboard](docs/screenshots/dashboard.png) |
 | *Clinical portal login with quick-fill demo credentials* | *Executive KPI cards and analytics charts* |
 
 | Patient Directory | Appointment Booking |
